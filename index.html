@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>輔仁大學 AI 智慧系統</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- PDF.js for reading PDF files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fju: {
+                            blue: '#004098', // 輔大藍
+                            gold: '#F2A900', // 輔大黃
+                            bg: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Toast Animations */
+        .toast-enter {
+            animation: slideInRight 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .toast-leave {
+            animation: slideOutRight 0.3s ease-in forwards;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(120%); opacity: 0; }
+        }
+        
+        /* Button Click Animation */
+        .btn-bounce {
+            transition: all 0.2s ease;
+        }
+        .btn-bounce:active {
+            transform: scale(0.96) translateY(2px);
+        }
+
+        /* Chat Markdown Styles */
+        .markdown-body p { margin-bottom: 0.5em; }
+        .markdown-body strong { color: #004098; }
+        .markdown-body ul { list-style-type: disc; margin-left: 1.5em; margin-bottom: 0.5em; }
+        
+        /* Loading Dot Animation */
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-fju-bg min-h-screen font-sans text-gray-800 selection:bg-fju-gold selection:text-fju-blue">
+
+    <!-- Navbar -->
+    <nav class="bg-fju-blue text-white shadow-xl sticky top-0 z-50 border-b-[3px] border-fju-gold">
+        <div class="w-full mx-auto px-4 sm:px-8 lg:px-10">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <!-- Helm SVG Icon -->
+                    <svg class="h-8 w-8 text-fju-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="7"></circle>
+                        <line x1="12" y1="2" x2="12" y2="5"></line>
+                        <line x1="12" y1="19" x2="12" y2="22"></line>
+                        <line x1="2" y1="12" x2="5" y2="12"></line>
+                        <line x1="19" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+                        <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+                        <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+                        <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+                    </svg>
+                    <!-- Removed "航海法規" per request -->
+                    <span class="font-bold text-xl tracking-wider">輔仁大學 AI 智慧系統</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-sm font-medium text-white border border-fju-gold/60 bg-fju-blue/50 rounded-full px-4 py-1.5 shadow-inner">劉睿騏 技士</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full mx-auto px-4 sm:px-8 lg:px-10 py-6 flex flex-col md:flex-row gap-6 h-[calc(100vh-80px)]">
+        <!-- Left Sidebar -->
+        <aside class="w-full md:w-[420px] shrink-0 flex flex-col gap-6 h-full overflow-y-auto pb-4 pr-1">
+            <!-- Card 1: API Config -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden shrink-0">
+                <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
+                    <h2 class="text-lg font-bold text-fju-blue flex items-center gap-2">
+                        <svg class="w-5 h-5 text-fju-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        1. 配置您的雙 AI 大腦
+                    </h2>
+                </div>
+                
+                <div class="p-5 space-y-4">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Groq API Key (主要大腦) <span class="text-red-500">*</span></label>
+                            <input type="password" id="groq-key" placeholder="gsk_..." class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-fju-blue/50 focus:border-fju-blue transition-colors outline-none bg-gray-50 focus:bg-white text-sm">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Gemini API Key (備用大腦)</label>
+                            <input type="password" id="gemini-key" placeholder="AIza..." class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-fju-blue/50 focus:border-fju-blue transition-colors outline-none bg-gray-50 focus:bg-white text-sm">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-2 p-2.5 bg-gray-50 border border-gray-100 rounded-xl mt-1">
+                        <div class="relative flex h-3 w-3">
+                            <span id="status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span id="status-dot" class="relative inline-flex rounded-full h-3 w-3 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
+                        </div>
+                        <span id="status-text" class="text-sm font-bold text-gray-600">Not Ready</span>
+                    </div>
+
+                    <button id="save-keys-btn" class="w-full bg-fju-blue hover:bg-blue-900 text-white font-bold py-2.5 px-4 rounded-xl shadow-md hover:shadow-lg btn-bounce flex justify-center items-center gap-2">
+                        確認啟用金鑰
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: Knowledge Base -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden flex flex-col flex-1 min-h-[300px]">
+                <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-100 shrink-0">
+                    <h2 class="text-lg font-bold text-fju-blue flex items-center gap-2">
+                        ⚓ 2. 學生法規知識庫
+                    </h2>
+                </div>
+                <div class="p-5 flex flex-col gap-4 flex-1">
+                    <textarea id="law-text" class="w-full flex-1 p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-fju-blue outline-none text-sm resize-none bg-gray-50 focus:bg-white transition-colors" placeholder="法規內容將顯示於此..."></textarea>
+                    
+                    <div class="flex gap-2 shrink-0">
+                        <input type="file" id="pdf-upload" accept="application/pdf" class="hidden">
+                        <button id="btn-load-pdf" class="flex-[1.5] py-2 bg-fju-blue hover:bg-blue-800 text-white text-xs font-bold rounded-lg transition-colors btn-bounce border border-transparent shadow-sm">📂 手動選擇 PDF</button>
+                        <button id="btn-leave-rule" class="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg transition-colors btn-bounce border border-gray-200">請假規則範本</button>
+                        <button id="btn-course-rule" class="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg transition-colors btn-bounce border border-gray-200">📜 學習課程</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Workspace: Chat -->
+        <section class="flex flex-col w-full bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden h-full">
+            <!-- Workspace Header with Tabs -->
+            <div class="px-6 pt-4 bg-fju-blue text-white flex flex-col sm:flex-row justify-between items-end border-b-[3px] border-fju-gold gap-3 shrink-0">
+                <div class="flex space-x-1 w-full sm:w-auto">
+                    <button id="tab-chat" class="px-5 py-2.5 text-sm font-bold text-fju-blue bg-white rounded-t-xl transition-colors">💬 智慧法規問答</button>
+                    <button id="tab-money" class="px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800 rounded-t-xl transition-colors">💰 智慧收支簿</button>
+                </div>
+                <div class="flex flex-wrap gap-2 pb-3">
+                    <select id="ai-model" class="bg-blue-800 text-white border border-blue-600 rounded-lg px-3 py-1.5 text-sm outline-none cursor-pointer focus:ring-2 focus:ring-fju-gold">
+                        <option value="groq">Groq Llama 3</option>
+                        <option value="gemini">Gemini Flash</option>
+                    </select>
+                    <select id="ai-tone" class="bg-blue-800 text-white border border-blue-600 rounded-lg px-3 py-1.5 text-sm outline-none cursor-pointer focus:ring-2 focus:ring-fju-gold">
+                        <option value="親切且擅長白話比喻的資深老船長">親切且擅長白話比喻的資深老船長</option>
+                        <option value="嚴謹專業的法務專家">嚴謹專業的法務專家</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pane 1: Chat -->
+            <div id="pane-chat" class="flex flex-col flex-1 overflow-hidden">
+                <!-- Chat History -->
+                <div id="chat-history" class="flex-1 p-6 overflow-y-auto bg-fju-bg space-y-6">
+                    <!-- Welcome Message -->
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-full bg-fju-gold flex items-center justify-center shrink-0 shadow-md">
+                            <span class="text-xl">⚓</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-200 text-gray-800 max-w-[85%]">
+                            <p class="font-medium">你好！我是你的智慧法規助理。</p>
+                            <p class="text-sm text-gray-600 mt-1">請在左側填寫金鑰並載入法規後，即可開始詢問任何法規相關問題！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="p-4 bg-white border-t border-gray-100 shrink-0">
+                    <div class="relative flex items-center">
+                        <input type="text" id="chat-input" placeholder="請輸入您的問題..." class="w-full pl-6 pr-16 py-4 bg-gray-50 border border-gray-300 rounded-full focus:ring-2 focus:ring-fju-blue outline-none text-gray-700 shadow-inner transition-colors focus:bg-white" autocomplete="off">
+                        <button id="chat-send-btn" class="absolute right-2 w-11 h-11 bg-fju-blue hover:bg-blue-900 text-white rounded-full flex items-center justify-center transition-transform hover:scale-105 btn-bounce">
+                            <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pane 2: Money Accounting -->
+            <div id="pane-money" class="flex flex-col flex-1 overflow-hidden hidden bg-fju-bg p-6">
+                <!-- Input Box -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6 flex gap-3 shrink-0">
+                    <input type="text" id="money-input" placeholder="請用平常說話的方式記帳，例如：今天收班費 3000 元 或 買粉筆花了 120 元" class="flex-1 px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-fju-blue outline-none text-gray-700 shadow-inner transition-colors focus:bg-white text-sm" autocomplete="off">
+                    <button id="money-btn" class="bg-fju-gold hover:bg-yellow-600 text-white font-bold px-6 rounded-xl transition-transform hover:scale-105 btn-bounce whitespace-nowrap shadow-md">AI 記帳</button>
+                </div>
+                
+                <!-- Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1 min-h-[300px]">
+                    <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-200 flex justify-between items-center shrink-0">
+                        <h3 class="font-bold text-fju-blue flex items-center gap-2">
+                            <span class="text-lg">📋</span> 記帳明細
+                        </h3>
+                        <a href="#" id="money-clear" class="text-xs text-red-500 hover:text-red-700 font-bold underline">清除所有記帳紀錄</a>
+                    </div>
+                    <div class="overflow-y-auto flex-1 p-0 bg-white">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-50 sticky top-0 shadow-sm z-10">
+                                <tr>
+                                    <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b">時間</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b">項目</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b">收支分類</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b text-right">金額</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b text-right">餘額</th>
+                                </tr>
+                            </thead>
+                            <tbody id="money-tbody" class="divide-y divide-gray-100">
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const groqInput = document.getElementById('groq-key');
+            const geminiInput = document.getElementById('gemini-key');
+            const saveBtn = document.getElementById('save-keys-btn');
+            const statusPing = document.getElementById('status-ping');
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            const lawTextarea = document.getElementById('law-text');
+            const btnLeave = document.getElementById('btn-leave-rule');
+            const btnCourse = document.getElementById('btn-course-rule');
+            const btnLoadPdf = document.getElementById('btn-load-pdf');
+            const pdfUpload = document.getElementById('pdf-upload');
+
+            const chatHistory = document.getElementById('chat-history');
+            const chatInput = document.getElementById('chat-input');
+            const chatSendBtn = document.getElementById('chat-send-btn');
+            const aiModelSelect = document.getElementById('ai-model');
+            const aiToneSelect = document.getElementById('ai-tone');
+
+            // 1. Initial Data Loading & Setup
+            const savedGroq = sessionStorage.getItem('groqApiKey');
+            const savedGemini = sessionStorage.getItem('geminiApiKey');
+            if (savedGroq) groqInput.value = savedGroq;
+            if (savedGemini) geminiInput.value = savedGemini;
+            updateStatus();
+
+            // Fetch PDF on load
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const pdfUrl = '輔仁大學學生獎懲辦法.pdf';
+            
+            async function loadPdfText(urlOrData) {
+                try {
+                    lawTextarea.placeholder = "正在解析 PDF 內容，請稍候...";
+                    const loadingTask = pdfjsLib.getDocument(urlOrData);
+                    const pdf = await loadingTask.promise;
+                    let fullText = '';
+                    
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join('');
+                        fullText += `--- 第 ${i} 頁 ---\n${pageText}\n\n`;
+                    }
+                    
+                    lawTextarea.value = fullText;
+                    showToast('PDF 法規已成功解析並載入！', 'success');
+                } catch (error) {
+                    console.log('無法自動載入 PDF:', error);
+                    lawTextarea.placeholder = "無法自動載入 PDF (瀏覽器安全限制)。請點擊下方「📂 手動選擇 PDF」按鈕，選擇資料夾中的 PDF 檔案。";
+                }
+            }
+
+            // Attempt automatic load (fails on file:///)
+            loadPdfText(pdfUrl);
+
+            // Manual PDF Upload
+            btnLoadPdf.addEventListener('click', () => pdfUpload.click());
+            
+            pdfUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        const typedarray = new Uint8Array(evt.target.result);
+                        loadPdfText(typedarray);
+                    };
+                    reader.readAsArrayBuffer(file);
+                }
+            });
+
+            // 2. Event Listeners
+            saveBtn.addEventListener('click', () => {
+                const groqVal = groqInput.value.trim();
+                const geminiVal = geminiInput.value.trim();
+
+                if (!groqVal) {
+                    showToast('請填寫主要大腦 (Groq API Key)！', 'error');
+                    groqInput.focus();
+                    return;
+                }
+
+                sessionStorage.setItem('groqApiKey', groqVal);
+                if (geminiVal) sessionStorage.setItem('geminiApiKey', geminiVal);
+                else sessionStorage.removeItem('geminiApiKey');
+
+                updateStatus();
+                showToast('金鑰已成功載入系統！', 'success');
+            });
+
+            btnLeave.addEventListener('click', () => {
+                lawTextarea.value = "【學生請假規則範本】\n第1條：學生因故不能上課，應依本規則辦理請假手續。\n第2條：請假分為病假、事假、公假、喪假、產假等。\n第3條：請病假兩日(含)以上者，須檢附醫療院所證明。事假須事前親自辦理。\n第4條：未經准假而缺課者，一律以曠課論。";
+                showToast('已載入「請假規則範本」', 'success');
+            });
+
+            btnCourse.addEventListener('click', () => {
+                lawTextarea.value = "【學習課程範本】\n第1條：學生修讀學士學位，修業期限為四年。\n第2條：畢業應修學分數不得少於128學分，包含校定必修、系定必修及選修。\n第3條：學生每學期修習學分數，第一學年至第三學年不得少於16學分，第四學年不得少於9學分。\n第4條：學期學業成績不及格科目之學分數，達該學期修習學分總數二分之一者，應予退學。";
+                showToast('已載入「學習課程範本」', 'success');
+            });
+
+            chatSendBtn.addEventListener('click', handleSendMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSendMessage();
+            });
+
+            // 3. Core Functions
+            function updateStatus() {
+                const key = sessionStorage.getItem('groqApiKey');
+                if (key) {
+                    statusPing.classList.replace('bg-red-400', 'bg-green-400');
+                    statusDot.className = 'relative inline-flex rounded-full h-3 w-3 bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.8)]';
+                    statusText.textContent = 'Ready';
+                    statusText.className = 'text-sm font-bold text-green-600';
+                } else {
+                    statusPing.classList.replace('bg-green-400', 'bg-red-400');
+                    statusDot.className = 'relative inline-flex rounded-full h-3 w-3 bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]';
+                    statusText.textContent = 'Not Ready';
+                    statusText.className = 'text-sm font-bold text-gray-600';
+                }
+            }
+
+            async function handleSendMessage() {
+                const msg = chatInput.value.trim();
+                if (!msg) return;
+
+                const model = aiModelSelect.value;
+                const groqKey = sessionStorage.getItem('groqApiKey');
+                const geminiKey = sessionStorage.getItem('geminiApiKey');
+                
+                // Key Validation
+                if (model === 'groq' && !groqKey) {
+                    showToast('尚未設定 Groq 金鑰！請在左側輸入並啟用。', 'error');
+                    return;
+                }
+                if (model === 'gemini' && !geminiKey) {
+                    showToast('尚未設定 Gemini 金鑰！請在左側輸入並啟用。', 'error');
+                    return;
+                }
+
+                const lawContent = lawTextarea.value.trim();
+                if (!lawContent) {
+                    showToast('知識庫為空，請先填寫或載入法規內容！', 'error');
+                    return;
+                }
+
+                // Append user message
+                appendMessage('user', msg);
+                chatInput.value = '';
+                
+                // Show loading
+                const loadingId = appendLoading();
+
+                // Prepare Prompt
+                const tone = aiToneSelect.value;
+                const systemPrompt = `你現在扮演的角色是：『${tone}』。\n請根據以下提供的【學生法規知識庫】內容，來回答學生的問題。你的回答必須符合你的角色設定（如果設定是老船長，請多用航海、船隻、海浪等白話比喻來解釋法規）。\n\n【學生法規知識庫】：\n${lawContent}`;
+
+                try {
+                    let responseText = '';
+                    if (model === 'groq') {
+                        responseText = await fetchGroq(groqKey, systemPrompt, msg);
+                    } else if (model === 'gemini') {
+                        responseText = await fetchGemini(geminiKey, systemPrompt, msg);
+                    }
+                    removeLoading(loadingId);
+                    appendMessage('ai', responseText);
+                } catch (error) {
+                    removeLoading(loadingId);
+                    console.error(error);
+                    showToast(`API 請求失敗: ${error.message}`, 'error');
+                    appendMessage('system', '❌ 發生錯誤，無法取得 AI 回覆。請檢查金鑰或網路連線。');
+                }
+            }
+
+            // --- API Fetchers ---
+            async function fetchGroq(apiKey, systemPrompt, userMessage) {
+                const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'llama-3.3-70b-versatile',
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: userMessage }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+                
+                if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+                const data = await res.json();
+                return data.choices[0].message.content;
+            }
+
+            async function fetchGemini(apiKey, systemPrompt, userMessage) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        system_instruction: {
+                            parts: [{ text: systemPrompt }]
+                        },
+                        contents: [
+                            { role: 'user', parts: [{ text: userMessage }] }
+                        ],
+                        generationConfig: { temperature: 0.7 }
+                    })
+                });
+
+                if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+                const data = await res.json();
+                return data.candidates[0].content.parts[0].text;
+            }
+
+            // --- UI Helpers ---
+            function appendMessage(sender, text) {
+                const div = document.createElement('div');
+                div.className = 'flex gap-4 ' + (sender === 'user' ? 'flex-row-reverse' : '');
+                
+                let avatar = '';
+                let bubbleClass = '';
+                
+                if (sender === 'user') {
+                    avatar = `<div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0 shadow-sm"><span class="text-xl">🧑‍🎓</span></div>`;
+                    bubbleClass = 'bg-fju-blue text-white p-4 rounded-2xl rounded-tr-none shadow-md max-w-[85%]';
+                    // Text format for user
+                    div.innerHTML = `${avatar}<div class="${bubbleClass}">${escapeHTML(text)}</div>`;
+                } else if (sender === 'ai') {
+                    avatar = `<div class="w-10 h-10 rounded-full bg-fju-gold flex items-center justify-center shrink-0 shadow-md"><span class="text-xl">⚓</span></div>`;
+                    bubbleClass = 'bg-white text-gray-800 p-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-200 max-w-[85%] markdown-body';
+                    // Use marked.js to parse markdown
+                    const htmlContent = marked.parse(text);
+                    div.innerHTML = `${avatar}<div class="${bubbleClass}">${htmlContent}</div>`;
+                } else {
+                    // System error
+                    div.className = 'flex justify-center';
+                    div.innerHTML = `<div class="bg-red-50 text-red-600 text-sm px-4 py-2 rounded-lg border border-red-200">${escapeHTML(text)}</div>`;
+                }
+
+                chatHistory.appendChild(div);
+                chatHistory.scrollTo({ top: chatHistory.scrollHeight, behavior: 'smooth' });
+            }
+
+            function appendLoading() {
+                const id = 'loading-' + Date.now();
+                const div = document.createElement('div');
+                div.id = id;
+                div.className = 'flex gap-4';
+                div.innerHTML = `
+                    <div class="w-10 h-10 rounded-full bg-fju-gold flex items-center justify-center shrink-0 shadow-md"><span class="text-xl">⚓</span></div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-200 flex items-center gap-1 w-20">
+                        <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                    </div>
+                `;
+                chatHistory.appendChild(div);
+                chatHistory.scrollTo({ top: chatHistory.scrollHeight, behavior: 'smooth' });
+                return id;
+            }
+
+            function removeLoading(id) {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            }
+
+            function escapeHTML(str) {
+                return str.replace(/[&<>'"]/g, tag => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+                }[tag]));
+            }
+
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const bgColor = type === 'success' ? 'border-l-4 border-green-500 bg-white' : 'border-l-4 border-red-500 bg-white';
+                const iconBg = type === 'success' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600';
+                const iconPath = type === 'success' ? 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' : 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z';
+
+                toast.className = `flex items-center w-full max-w-sm p-4 rounded-xl shadow-2xl pointer-events-auto ${bgColor} toast-enter`;
+                toast.innerHTML = `
+                    <div class="inline-flex flex-shrink-0 items-center justify-center w-9 h-9 rounded-lg ${iconBg}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="${iconPath}"></path></svg>
+                    </div>
+                    <div class="ml-3 text-sm font-bold text-gray-700">${message}</div>
+                `;
+
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.replace('toast-enter', 'toast-leave');
+                    toast.addEventListener('animationend', () => toast.remove());
+                }, 3500);
+            }
+            // === TABS LOGIC ===
+            const tabChat = document.getElementById('tab-chat');
+            const tabMoney = document.getElementById('tab-money');
+            const paneChat = document.getElementById('pane-chat');
+            const paneMoney = document.getElementById('pane-money');
+
+            tabChat.addEventListener('click', () => {
+                paneChat.classList.remove('hidden');
+                paneMoney.classList.add('hidden');
+                tabChat.className = 'px-5 py-2.5 text-sm font-bold text-fju-blue bg-white rounded-t-xl transition-colors';
+                tabMoney.className = 'px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800 rounded-t-xl transition-colors';
+            });
+
+            tabMoney.addEventListener('click', () => {
+                paneMoney.classList.remove('hidden');
+                paneChat.classList.add('hidden');
+                tabMoney.className = 'px-5 py-2.5 text-sm font-bold text-fju-blue bg-white rounded-t-xl transition-colors';
+                tabChat.className = 'px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800 rounded-t-xl transition-colors';
+            });
+
+            // === MONEY ACCOUNTING LOGIC ===
+            const moneyInput = document.getElementById('money-input');
+            const moneyBtn = document.getElementById('money-btn');
+            const moneyTbody = document.getElementById('money-tbody');
+            const moneyClear = document.getElementById('money-clear');
+
+            let accountingData = JSON.parse(localStorage.getItem('fjuAccountingData')) || [];
+            renderMoneyTable();
+
+            moneyClear.addEventListener('click', (e) => {
+                e.preventDefault();
+                if(confirm('確定要清除所有記帳紀錄嗎？(無法復原)')) {
+                    accountingData = [];
+                    localStorage.setItem('fjuAccountingData', JSON.stringify(accountingData));
+                    renderMoneyTable();
+                    showToast('已清除所有紀錄', 'success');
+                }
+            });
+
+            moneyInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') moneyBtn.click();
+            });
+
+            moneyBtn.addEventListener('click', async () => {
+                const msg = moneyInput.value.trim();
+                if (!msg) return;
+
+                const groqKey = sessionStorage.getItem('groqApiKey');
+                if (!groqKey) {
+                    showToast('請先在左側設定 Groq 金鑰！', 'error');
+                    return;
+                }
+
+                moneyBtn.disabled = true;
+                moneyBtn.textContent = '解析中...';
+                moneyBtn.classList.add('opacity-70');
+
+                const systemPrompt = `你是一個專業的記帳助理。請將使用者的話解析成 JSON 格式。
+只能回傳 JSON，不要加上任何其他文字或 Markdown。
+格式：{"item": "項目名稱", "type": "收入" 或 "支出", "amount": 數字}
+例如使用者說「今天收班費 3000 元」，你回傳 {"item": "收班費", "type": "收入", "amount": 3000}`;
+
+                try {
+                    const resStr = await fetchGroq(groqKey, systemPrompt, msg);
+                    let jsonStr = resStr.trim();
+                    if (jsonStr.startsWith('```json')) jsonStr = jsonStr.replace(/^```json/, '');
+                    if (jsonStr.startsWith('```')) jsonStr = jsonStr.replace(/^```/, '');
+                    if (jsonStr.endsWith('```')) jsonStr = jsonStr.replace(/```$/, '');
+                    jsonStr = jsonStr.trim();
+
+                    const parsed = JSON.parse(jsonStr);
+                    if (!parsed.item || !parsed.type || typeof parsed.amount !== 'number') {
+                        throw new Error('解析格式不符');
+                    }
+
+                    const prevBalance = accountingData.length > 0 ? accountingData[0].balance : 0;
+                    const amount = parsed.amount;
+                    const balance = parsed.type === '收入' ? prevBalance + amount : prevBalance - amount;
+
+                    const now = new Date();
+                    const record = {
+                        time: now.toLocaleString(),
+                        item: parsed.item,
+                        type: parsed.type,
+                        amount: amount,
+                        balance: balance
+                    };
+
+                    accountingData.unshift(record);
+                    localStorage.setItem('fjuAccountingData', JSON.stringify(accountingData));
+                    
+                    moneyInput.value = '';
+                    renderMoneyTable();
+                    showToast('✅ 記帳成功！', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('AI 解析失敗，請確認語意或重試。', 'error');
+                } finally {
+                    moneyBtn.disabled = false;
+                    moneyBtn.textContent = 'AI 記帳';
+                    moneyBtn.classList.remove('opacity-70');
+                }
+            });
+
+            function renderMoneyTable() {
+                moneyTbody.innerHTML = '';
+                if (accountingData.length === 0) {
+                    moneyTbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-gray-500">尚無記帳紀錄，請在上方輸入開始記帳。</td></tr>`;
+                    return;
+                }
+
+                accountingData.forEach((row) => {
+                    const isIncome = row.type === '收入';
+                    const amountClass = isIncome ? 'text-green-600 font-bold' : 'text-red-500 font-bold';
+                    const amountPrefix = isIncome ? '+' : '-';
+                    const badgeClass = isIncome ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50 transition-colors';
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 text-sm text-gray-500">${row.time}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-800">${row.item}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">
+                            <span class="px-2 py-1 text-xs rounded-md ${badgeClass}">${row.type}</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-right ${amountClass}">${amountPrefix} $${row.amount.toLocaleString()}</td>
+                        <td class="px-6 py-4 text-sm text-right font-bold text-gray-700">$${row.balance.toLocaleString()}</td>
+                    `;
+                    moneyTbody.appendChild(tr);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
